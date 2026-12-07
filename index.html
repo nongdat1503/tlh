@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f294a" />
+  <title>Trò chơi Ôn tập Tâm lý học – Chương 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#17365d',
+              900: '#0f2542',
+            },
+            brand: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn và hiệu ứng mượt mà */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: linear-gradient(135deg, #f0f5fc 0%, #e4edf9 100%);
+      min-height: 100vh;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 30px -5px rgba(15, 37, 66, 0.08), 0 4px 12px -2px rgba(15, 37, 66, 0.04);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    /* Thanh cuộn gọn nhẹ cho bảng câu hỏi */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      body {
+        background: white !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card-shadow {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200 selection:text-navy-900">
+
+  <!-- Container chính -->
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
+
+    <!-- Header chung -->
+    <header class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-blue-700 text-white p-5 sm:p-8 mb-5 sm:mb-6 card-shadow">
+      <!-- Họa tiết trang trí nền -->
+      <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-blue-400/20 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-semibold tracking-wide text-blue-100 mb-2.5">
+            <span>🧠 TÂM LÝ HỌC ĐẠI CƯƠNG</span>
+            <span>•</span>
+            <span>80 CÂU HỎI</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+            Ôn Tập Chương 2
+          </h1>
+          <p class="text-blue-100/90 text-sm sm:text-base mt-1 font-medium">
+            Các thuộc tính tâm lý điển hình của nhân cách
+          </p>
+        </div>
+
+        <!-- Nút bật/tắt âm thanh nhanh trên thanh tiêu đề -->
+        <div class="flex items-center gap-2 self-start sm:self-center no-print">
+          <button id="soundToggleBtn" type="button" aria-label="Bật hoặc tắt âm thanh"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs sm:text-sm font-semibold text-white border border-white/20">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel">Âm thanh: Bật</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH 1: THIẾT LẬP TRÒ CHƠI (SETUP)                                -->
+    <!-- ===================================================================== -->
+    <section id="setupScreen" class="animate-fade-up space-y-5">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 card-shadow border border-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-navy-900 flex items-center gap-2">
+            <span>🎮</span> Cấu hình luyện tập
+          </h2>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
+            Chuẩn kiến thức
+          </span>
+        </div>
+
+        <!-- Thẻ thống kê phân bổ câu hỏi -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 p-3 sm:p-4 text-center">
+            <div class="text-xl sm:text-2xl font-extrabold text-emerald-700">25</div>
+            <div class="text-xs sm:text-sm font-semibold text-emerald-800 mt-0.5">Cơ bản</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200/70 p-3 sm:p-4 text-center">
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-700">30</div>
+            <div class="text-xs sm:text-sm font-semibold text-amber-800 mt-0.5">Thông hiểu</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50/80 border border-rose-200/70 p-3 sm:p-4 text-center">
+            <div class="text-xl sm:text-2xl font-extrabold text-rose-700">25</div>
+            <div class="text-xs sm:text-sm font-semibold text-rose-800 mt-0.5">Nâng cao</div>
+          </div>
+        </div>
+
+        <!-- Các tùy chọn chế độ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Chọn phạm vi câu hỏi -->
+          <div>
+            <label for="modeSelect" class="block text-sm font-bold text-slate-700 mb-1.5">
+              1. Phạm vi câu hỏi
+            </label>
+            <select id="modeSelect"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white px-4 py-3 text-sm sm:text-base font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+              <option value="all">🏆 Thử thách tổng hợp – Toàn bộ 80 câu</option>
+              <option value="mix">⚡ Luyện nhanh – 20 câu ngẫu nhiên đủ 3 mức</option>
+              <option value="basic">🌱 Mức độ Cơ bản – 25 câu</option>
+              <option value="mid">🌿 Mức độ Thông hiểu – 30 câu</option>
+              <option value="hard">🔥 Mức độ Nâng cao – 25 câu</option>
+            </select>
+          </div>
+
+          <!-- Chọn thứ tự hiển thị -->
+          <div>
+            <label for="orderSelect" class="block text-sm font-bold text-slate-700 mb-1.5">
+              2. Thứ tự câu hỏi
+            </label>
+            <select id="orderSelect"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white px-4 py-3 text-sm sm:text-base font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+              <option value="random">🔀 Trộn ngẫu nhiên câu hỏi</option>
+              <option value="ordered">📑 Theo thứ tự kiến thức trong chương</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chế độ chấm điểm -->
+        <div class="mt-5">
+          <span class="block text-sm font-bold text-slate-700 mb-2">
+            3. Chế độ phản hồi đáp án
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 cursor-pointer transition" id="instantModeCard">
+              <input type="radio" name="gradingMode" value="instant" checked class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500" />
+              <div>
+                <div class="text-sm font-bold text-navy-900">Chấm điểm ngay sau mỗi câu</div>
+                <div class="text-xs text-slate-600 mt-0.5">Xem ngay đúng/sai và lời giải thích chi tiết để ghi nhớ sâu.</div>
+              </div>
+            </label>
+
+            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition" id="examModeCard">
+              <input type="radio" name="gradingMode" value="exam" class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500" />
+              <div>
+                <div class="text-sm font-bold text-navy-900">Thi thử (Nộp bài cuối giờ)</div>
+                <div class="text-xs text-slate-600 mt-0.5">Tự do đổi đáp án, xem tổng điểm và giải thích sau khi nộp bài.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Nút hành động chính -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button id="startBtn" type="button"
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-navy-800 hover:from-blue-700 hover:to-navy-900 active:scale-[0.99] text-white font-bold text-base sm:text-lg py-3.5 px-6 shadow-lg shadow-blue-600/25 transition cursor-pointer">
+            <span>🚀 Bắt đầu chơi ngay</span>
+          </button>
+          <button id="guideToggleBtn" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-semibold text-sm sm:text-base py-3.5 px-5 transition cursor-pointer">
+            <span>💡 Mẹo & Phím tắt</span>
+          </button>
+        </div>
+
+        <!-- Hướng dẫn mở rộng -->
+        <div id="guideBox" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600 space-y-1.5">
+          <p class="font-bold text-navy-900">📌 Hướng dẫn sử dụng đa thiết bị:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Trên điện thoại:</strong> Chạm trực tiếp vào đáp án, vuốt trái/phải trên thẻ câu hỏi để chuyển câu nhanh, hoặc mở bảng số câu để nhảy đến câu bất kỳ.</li>
+            <li><strong>Trên máy tính (Laptop/PC):</strong> Dùng phím <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">A</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">B</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">C</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">D</kbd> (hoặc <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">1-4</kbd>) để chọn nhanh, phím mũi tên <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-mono">→</kbd> để chuyển câu.</li>
+            <li><strong>Không trừ điểm câu sai:</strong> Mỗi câu trả lời đúng được tính 1 điểm.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH 2: ĐANG CHƠI (GAMEPLAY)                                      -->
+    <!-- ===================================================================== -->
+    <section id="gameScreen" class="hidden space-y-4">
+
+      <!-- Thanh trạng thái trên cùng: Tiến độ, Đồng hồ, Nút mở bảng câu hỏi -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="questionCounter" class="text-sm sm:text-base font-extrabold text-navy-900">
+              Câu 1/80
+            </span>
+            <span id="levelBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              Cơ bản
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Đồng hồ đếm thời gian -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-mono text-xs sm:text-sm font-bold">
+              <span>⏱️</span>
+              <span id="timerDisplay">00:00</span>
+            </div>
+
+            <!-- Nút bật bảng điều hướng câu hỏi -->
+            <button id="toggleNavBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold border border-blue-200 transition cursor-pointer">
+              <span>🔢</span>
+              <span id="answeredCounter">0/80</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh tiến trình -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Bảng điều hướng nhanh (Question Navigator) -->
+        <div id="navigatorDrawer" class="hidden mt-4 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Danh sách câu hỏi (Chạm để chuyển nhanh)</span>
+            <div class="flex items-center gap-3 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></i> Đang xem</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i> Đã làm</span>
+            </div>
+          </div>
+          <div id="navigatorGrid" class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-1.5 max-h-48 overflow-y-auto custom-scrollbar p-1">
+            <!-- Các ô số câu hỏi được render bằng JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Thẻ câu hỏi chính (Hỗ trợ vuốt cảm ứng trên điện thoại) -->
+      <div id="questionCard" class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 card-shadow border border-slate-200/80 transition-all">
+        <!-- Chủ đề & Số thứ tự -->
+        <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <span id="topicLabel" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-lg">
+            📚 Chủ đề: Khái niệm nhân cách
+          </span>
+          <span id="instantScoreBadge" class="hidden text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">
+            Đúng: 0
+          </span>
+        </div>
+
+        <!-- Nội dung câu hỏi -->
+        <h2 id="questionText" class="text-lg sm:text-xl md:text-[21px] font-bold text-slate-900 leading-snug mb-5">
+          Đang tải câu hỏi...
+        </h2>
+
+        <!-- Danh sách 4 đáp án -->
+        <div id="optionsContainer" class="space-y-3">
+          <!-- Các nút đáp án A, B, C, D sẽ được tạo động ở đây -->
+        </div>
+
+        <!-- Khung giải thích ngay lập tức (khi bật chế độ Chấm điểm ngay) -->
+        <div id="instantFeedbackBox" class="hidden mt-5 p-4 rounded-2xl border text-sm sm:text-base animate-fade-up">
+          <div id="instantFeedbackTitle" class="font-bold flex items-center gap-2 mb-1"></div>
+          <p id="instantFeedbackText" class="text-slate-700 leading-relaxed text-sm"></p>
+        </div>
+
+        <!-- Thanh điều hướng dưới cùng -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between gap-2 sm:gap-3">
+          <button id="prevBtn" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+            <span>←</span>
+            <span>Trước</span>
+          </button>
+
+          <button id="submitBtn" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 transition cursor-pointer">
+            <span>🏁 Nộp bài</span>
+          </button>
+
+          <button id="nextBtn" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm sm:text-base transition cursor-pointer">
+            <span>Tiếp</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nút thoát nhanh về màn hình chính -->
+      <div class="text-center">
+        <button id="quitGameBtn" type="button" class="text-xs sm:text-sm font-semibold text-slate-500 hover:text-rose-600 transition py-2 px-4 cursor-pointer">
+          ✕ Thoát lượt chơi hiện tại
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH 3: KẾT QUẢ & PHÂN TÍCH CHI TIẾT (RESULTS)                    -->
+    <!-- ===================================================================== -->
+    <section id="resultScreen" class="hidden space-y-5 animate-fade-up">
+
+      <!-- Thẻ tổng kết điểm số -->
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 card-shadow border border-slate-200/80">
+        <div class="text-center max-w-xl mx-auto mb-6">
+          <div id="resultEmoji" class="text-4xl sm:text-5xl mb-2">🏆</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">Hoàn thành bài ôn tập!</h2>
+          <p id="resultMessage" class="text-slate-600 text-sm sm:text-base mt-2">
+            Bạn đã nắm rất chắc nội dung chương 2.
+          </p>
+        </div>
+
+        <!-- 4 ô chỉ số tổng quan -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3.5 text-center">
+            <div class="text-xs font-semibold text-blue-700 uppercase">Điểm số</div>
+            <div id="resScore" class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1">0/80</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-3.5 text-center">
+            <div class="text-xs font-semibold text-emerald-700 uppercase">Chính xác</div>
+            <div id="resPercent" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0%</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-100 p-3.5 text-center">
+            <div class="text-xs font-semibold text-amber-700 uppercase">Xếp loại</div>
+            <div id="resRank" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1">—</div>
+          </div>
+          <div class="rounded-2xl bg-purple-50 border border-purple-100 p-3.5 text-center">
+            <div class="text-xs font-semibold text-purple-700 uppercase">Thời gian</div>
+            <div id="resTime" class="text-xl sm:text-2xl font-extrabold text-purple-700 mt-1">00:00</div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ phân tích theo Mức độ & Chủ đề -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-100">
+          <!-- Phân tích theo mức độ -->
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/60">
+            <h3 class="text-sm font-bold text-navy-900 mb-3 flex items-center gap-1.5">
+              <span>📊</span> Phân tích theo mức độ
+            </h3>
+            <div id="levelBreakdown" class="space-y-3"></div>
+          </div>
+
+          <!-- Phân tích theo chủ đề kiến thức -->
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/60">
+            <h3 class="text-sm font-bold text-navy-900 mb-3 flex items-center gap-1.5">
+              <span>🧠</span> Phân tích theo thuộc tính tâm lý
+            </h3>
+            <div id="topicBreakdown" class="space-y-2.5 max-h-56 overflow-y-auto custom-scrollbar pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Các nút hành động sau khi hoàn thành -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3 no-print">
+          <button id="retryAllBtn" type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 transition cursor-pointer">
+            <span>🔄 Chơi lại từ đầu</span>
+          </button>
+          <button id="retryWrongBtn" type="button"
+            class="hidden inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base shadow-md shadow-amber-500/20 transition cursor-pointer">
+            <span>🎯 Ôn lại các câu làm sai</span>
+          </button>
+          <button id="printBtn" type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+            <span>🖨️ In / Lưu PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Phần xem lại chi tiết từng câu hỏi & giải thích -->
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 card-shadow border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+          <h3 class="text-lg sm:text-xl font-bold text-navy-900">
+            📝 Đáp án & Giải thích chi tiết
+          </h3>
+          <!-- Bộ lọc xem lại -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto no-print">
+            <button type="button" data-filter="all" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm transition cursor-pointer">
+              Tất cả
+            </button>
+            <button type="button" data-filter="wrong" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer">
+              Câu sai
+            </button>
+            <button type="button" data-filter="correct" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer">
+              Câu đúng
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewList" class="divide-y divide-slate-100">
+          <!-- Danh sách xem lại được render bằng JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-500 py-6 no-print">
+      Ứng dụng ôn tập Tâm lý học Chương 2 • Tương thích mọi thiết bị di động & máy tính
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL XÁC NHẬN TÙY CHỈNH (THAY THẾ HOÀN TOÀN CONFIRM/ALERT NATIVE)     -->
+  <!-- ===================================================================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-up">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modalIcon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold shrink-0">
+          ⚠️
+        </div>
+        <h3 id="modalTitle" class="text-lg font-bold text-navy-900">Xác nhận nộp bài</h3>
+      </div>
+      <p id="modalDesc" class="text-sm text-slate-600 leading-relaxed mb-6">
+        Bạn vẫn còn câu hỏi chưa trả lời. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          Quay lại làm tiếp
+        </button>
+        <button id="modalConfirmBtn" type="button"
+          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * NGÂN HÀNG 80 CÂU HỎI TÂM LÝ HỌC CHƯƠNG 2
+     * Cấu trúc mỗi phần tử: [Mức độ, Chủ đề, Câu hỏi, [4 Đáp án], Chỉ số đáp án đúng (0-3), Giải thích]
+     */
+    const QUESTION_BANK = [
+      // ==================== 25 CÂU CƠ BẢN ====================
+      ["Cơ bản", "Khái niệm nhân cách", "Nhân cách được hiểu phù hợp nhất là gì?", ["Tổ hợp những thuộc tính tâm lý tương đối ổn định, có ý nghĩa xã hội của cá nhân", "Toàn bộ đặc điểm sinh học được di truyền", "Một phản ứng tâm lý xuất hiện nhất thời", "Tổng số kiến thức cá nhân đã học"], 0, "Nhân cách là hệ thống thuộc tính tâm lý tương đối ổn định, mang dấu ấn xã hội và hình thành trong hoạt động, giao tiếp."],
+      ["Cơ bản", "Khái niệm nhân cách", "Nhân cách được hình thành và phát triển chủ yếu thông qua con đường nào?", ["Chỉ do di truyền", "Hoạt động, giao tiếp, giáo dục và môi trường xã hội", "Chỉ do tuổi tác", "Chỉ do đặc điểm cơ thể"], 1, "Yếu tố sinh học là tiền đề, nhưng nhân cách hình thành và phát triển trong đời sống xã hội, qua hoạt động và giao tiếp."],
+      ["Cơ bản", "Bốn thuộc tính", "Bốn thuộc tính tâm lý điển hình thường được trình bày trong chương này là gì?", ["Trí nhớ, tư duy, tưởng tượng, ngôn ngữ", "Cảm giác, tri giác, chú ý, xúc cảm", "Xu hướng, tính cách, khí chất, năng lực", "Nhu cầu, động cơ, cảm xúc, ý chí"], 2, "Khung nội dung trọng tâm gồm xu hướng, tính cách, khí chất và năng lực."],
+      ["Cơ bản", "Xu hướng", "Xu hướng nhân cách chủ yếu trả lời câu hỏi nào?", ["Cá nhân phản ứng nhanh hay chậm?", "Cá nhân muốn gì và hướng tới điều gì?", "Cá nhân có khả năng làm việc gì?", "Cá nhân có thái độ với người khác ra sao?"], 1, "Xu hướng thể hiện phương hướng, mục tiêu và động lực thúc đẩy hoạt động của cá nhân."],
+      ["Cơ bản", "Xu hướng", "Nhu cầu được hiểu là gì?", ["Sự đòi hỏi tất yếu mà cá nhân cần được thỏa mãn", "Sự thành thạo do luyện tập", "Tốc độ phản ứng của cá nhân", "Một phẩm chất đạo đức"], 0, "Nhu cầu phản ánh sự đòi hỏi tất yếu của cá nhân trong những điều kiện sống nhất định."],
+      ["Cơ bản", "Xu hướng", "Hứng thú thể hiện điều gì?", ["Khả năng thực hiện hoạt động xuất sắc", "Sự quan tâm đặc biệt đối với đối tượng, có thể thúc đẩy hoạt động", "Một kiểu hoạt động thần kinh", "Mục tiêu cao đẹp nhất của đời người"], 1, "Hứng thú là thái độ quan tâm đặc biệt, làm cá nhân chú ý và muốn tìm hiểu hoặc hoạt động với đối tượng."],
+      ["Cơ bản", "Xu hướng", "Lý tưởng là gì?", ["Cách nhìn nhận thế giới", "Sự đòi hỏi cần được thỏa mãn", "Hình ảnh mẫu mực, mục tiêu cao đẹp mà cá nhân hướng tới", "Khả năng ghi nhớ"], 2, "Lý tưởng định hướng con người vươn tới mục tiêu và hình mẫu có ý nghĩa."],
+      ["Cơ bản", "Xu hướng", "Thế giới quan là gì?", ["Hệ thống quan điểm về thế giới và vị trí của con người trong thế giới", "Sự thích thú nhất thời", "Khả năng làm một nghề", "Tốc độ chuyển đổi trạng thái thần kinh"], 0, "Thế giới quan là hệ thống quan điểm chung định hướng cách nhìn nhận và đánh giá thế giới."],
+      ["Cơ bản", "Xu hướng", "Niềm tin có vai trò nổi bật nào?", ["Làm tăng tốc độ phản xạ", "Thay thế hoàn toàn kiến thức", "Tạo sự tin tưởng vững chắc và định hướng hành động", "Quyết định kiểu khí chất"], 2, "Niềm tin là sự tin tưởng vững chắc vào điều được xem là đúng, có ý nghĩa định hướng hành vi."],
+      ["Cơ bản", "Tính cách", "Tính cách chủ yếu biểu hiện ở đâu?", ["Tốc độ phản ứng thần kinh", "Thái độ của cá nhân đối với hiện thực và biểu hiện qua hành vi", "Khả năng nghe và nhìn", "Mức độ thông minh bẩm sinh"], 1, "Tính cách thể hiện thái độ đối với xã hội, lao động, người khác và bản thân thông qua hành vi."],
+      ["Cơ bản", "Tính cách", "Đâu là ví dụ điển hình về nét tính cách?", ["Nhanh nhẹn", "Dễ giật mình", "Trung thực", "Phản ứng chậm"], 2, "Trung thực là nét tính cách, phản ánh thái độ đạo đức của cá nhân."],
+      ["Cơ bản", "Tính cách", "Đặc điểm nào phù hợp với tính cách?", ["Chỉ xuất hiện trong một khoảnh khắc", "Tương đối ổn định nhưng có thể thay đổi trong quá trình sống", "Hoàn toàn do bẩm sinh quyết định", "Không chịu ảnh hưởng của xã hội"], 1, "Tính cách có tính ổn định tương đối, không bất biến; giáo dục và trải nghiệm có thể làm thay đổi."],
+      ["Cơ bản", "Khí chất", "Khí chất gắn với cơ sở nào?", ["Đặc điểm hoạt động của hệ thần kinh", "Trình độ học vấn đơn thuần", "Điều kiện kinh tế đơn thuần", "Sở thích âm nhạc"], 0, "Khí chất có cơ sở sinh lý thần kinh, thể hiện ở nhịp độ, cường độ và sắc thái phản ứng."],
+      ["Cơ bản", "Khí chất", "Khí chất thường biểu hiện rõ qua phương diện nào?", ["Quan điểm chính trị", "Tốc độ, cường độ, nhịp độ và sắc thái phản ứng", "Kiến thức chuyên môn", "Giá trị đạo đức"], 1, "Khí chất mô tả cách thức và sắc thái diễn ra hoạt động tâm lý, hành vi."],
+      ["Cơ bản", "Khí chất", "Ba thuộc tính cơ bản của hoạt động thần kinh cấp cao theo Pavlov là gì?", ["Trí nhớ, chú ý, tư duy", "Nhu cầu, hứng thú, lý tưởng", "Cường độ, tính cân bằng, tính linh hoạt", "Cảm giác, tri giác, tưởng tượng"], 2, "Ba thuộc tính thường được nêu là cường độ, tính cân bằng và tính linh hoạt của quá trình thần kinh."],
+      ["Cơ bản", "Khí chất", "Kiểu khí chất hăng hái (sanguine) thường được mô tả như thế nào?", ["Nhanh nhẹn, linh hoạt, dễ thích nghi", "Chậm chạp, ổn định, ít linh hoạt", "Nhạy cảm, phản ứng yếu", "Mạnh, nhanh, dễ kích động và khó kiềm chế"], 0, "Hăng hái thường nhanh, linh hoạt và dễ thích nghi với hoàn cảnh."],
+      ["Cơ bản", "Khí chất", "Kiểu khí chất nóng nảy (choleric) thường có đặc điểm nào?", ["Phản ứng yếu và nhạy cảm", "Phản ứng mạnh, nhanh, dễ kích động", "Điềm tĩnh và chậm rãi", "Luôn thụ động"], 1, "Nóng nảy thường gắn với phản ứng mạnh, nhanh và khó điều hòa trong một số tình huống."],
+      ["Cơ bản", "Khí chất", "Kiểu khí chất bình thản (phlegmatic) thường có đặc điểm nào?", ["Nhanh, linh hoạt, dễ thay đổi", "Nhạy cảm, dễ bị tác động", "Điềm tĩnh, chậm rãi, ổn định", "Mạnh, nhanh, dễ kích động"], 2, "Bình thản thường ổn định, điềm tĩnh và chuyển đổi hoạt động tương đối chậm."],
+      ["Cơ bản", "Khí chất", "Kiểu khí chất ưu tư (melancholic) thường được mô tả là:", ["Nhạy cảm, phản ứng thường yếu, trầm lắng", "Mạnh mẽ, dễ kích động", "Linh hoạt, hoạt bát", "Điềm tĩnh, ổn định và khó thay đổi"], 0, "Ưu tư thường nhạy cảm, dễ bị tác động và có phản ứng tương đối yếu."],
+      ["Cơ bản", "Năng lực", "Năng lực là gì?", ["Sự yêu thích một hoạt động", "Tổ hợp thuộc tính tâm lý đáp ứng yêu cầu hoạt động và giúp đạt kết quả", "Một kiểu khí chất", "Một nhu cầu sinh học"], 1, "Năng lực giúp cá nhân thực hiện hoạt động có kết quả, hiệu quả."],
+      ["Cơ bản", "Năng lực", "Năng lực chung là năng lực:", ["Chỉ cần cho một nghề cụ thể", "Chỉ có ở thiên tài", "Cần thiết cho nhiều loại hoạt động", "Không thể phát triển"], 2, "Năng lực chung như tư duy, giao tiếp, tổ chức có thể hỗ trợ nhiều hoạt động."],
+      ["Cơ bản", "Năng lực", "Năng lực chuyên biệt là năng lực:", ["Gắn với một lĩnh vực hoạt động nhất định", "Cần thiết cho mọi hoạt động như nhau", "Đồng nhất với khí chất", "Chỉ do di truyền"], 0, "Năng lực chuyên biệt gắn với yêu cầu riêng của lĩnh vực như âm nhạc, toán học, hội họa."],
+      ["Cơ bản", "Năng lực", "Kiến thức là gì?", ["Hành động được tự động hóa", "Những hiểu biết mà cá nhân lĩnh hội", "Tốc độ phản ứng", "Thái độ đối với xã hội"], 1, "Kiến thức là hiểu biết; cần vận dụng qua kỹ năng và phối hợp với các thuộc tính khác trong hoạt động."],
+      ["Cơ bản", "Năng lực", "Kỹ xảo thường được hiểu là:", ["Sự quan tâm đặc biệt", "Hệ thống quan điểm về thế giới", "Hành động được luyện tập nhiều, trở nên thành thạo và tự động hóa tương đối", "Một phẩm chất đạo đức"], 2, "Kỹ xảo là hành động đã được luyện tập đến mức thành thạo, nhiều thao tác diễn ra tự động hóa tương đối."],
+      ["Cơ bản", "Năng lực", "Tố chất bẩm sinh có quan hệ với năng lực như thế nào?", ["Là tiền đề tự nhiên, không tự nó quyết định hoàn toàn năng lực", "Đồng nhất hoàn toàn với năng lực", "Không liên quan đến năng lực", "Bảo đảm chắc chắn thành công"], 0, "Tố chất là tiền đề; năng lực cần được hình thành, phát triển qua hoạt động, học tập và rèn luyện."],
+
+      // ==================== 30 CÂU THÔNG HIỂU ====================
+      ["Thông hiểu", "Xu hướng", "Một sinh viên mong muốn trở thành bác sĩ và đặt mục tiêu học tập để đạt được điều đó. Yếu tố nổi bật là:", ["Khí chất", "Lý tưởng thuộc xu hướng", "Tính cách", "Kỹ xảo"], 1, "Mục tiêu nghề nghiệp mà cá nhân hướng tới là biểu hiện của lý tưởng, thuộc xu hướng."],
+      ["Thông hiểu", "Xu hướng", "Một bạn thường xuyên tìm đọc sách tâm lý vì rất say mê lĩnh vực này. Đây là:", ["Hứng thú", "Khí chất ưu tư", "Năng lực chung", "Tính cách"], 0, "Sự quan tâm đặc biệt và chủ động tìm hiểu một lĩnh vực là hứng thú."],
+      ["Thông hiểu", "Xu hướng", "Một người cảm thấy cần được học tập, giao tiếp và nghỉ ngơi. Những đòi hỏi đó phản ánh:", ["Lý tưởng", "Năng lực", "Nhu cầu", "Khí chất"], 2, "Nhu cầu là sự đòi hỏi cần được thỏa mãn để tồn tại và phát triển."],
+      ["Thông hiểu", "Xu hướng", "Phát biểu nào phân biệt đúng hứng thú và nhu cầu?", ["Hứng thú là cái cần, nhu cầu là cái thích", "Nhu cầu là sự đòi hỏi; hứng thú là sự quan tâm đặc biệt đến đối tượng", "Hai khái niệm hoàn toàn giống nhau", "Hứng thú chỉ có ở trẻ em"], 1, "Nhu cầu nhấn mạnh sự đòi hỏi; hứng thú nhấn mạnh sự quan tâm, hấp dẫn của đối tượng."],
+      ["Thông hiểu", "Xu hướng", "Thế giới quan có ảnh hưởng đến cá nhân chủ yếu vì nó:", ["Quyết định tốc độ phản xạ", "Thay thế mọi nhu cầu", "Định hướng cách nhìn nhận, đánh giá và hành động", "Làm mất đi khí chất"], 2, "Hệ thống quan điểm về thế giới góp phần định hướng nhận thức, đánh giá và hành vi."],
+      ["Thông hiểu", "Tính cách", "Một người luôn giữ lời hứa, trung thực trong học tập và có trách nhiệm với nhóm. Những biểu hiện này chủ yếu thuộc:", ["Khí chất", "Tính cách", "Năng lực chuyên biệt", "Nhu cầu"], 1, "Trung thực và trách nhiệm là nét tính cách thể hiện thái độ của cá nhân."],
+      ["Thông hiểu", "Tính cách", "Tính cách có tính xã hội vì:", ["Chỉ do gen quyết định", "Được hình thành, phát triển trong hoạt động, giao tiếp và các quan hệ xã hội", "Không chịu tác động của giáo dục", "Ai cùng tuổi cũng có tính cách giống nhau"], 1, "Tính cách được hình thành trong đời sống xã hội, qua giáo dục, hoạt động và giao tiếp."],
+      ["Thông hiểu", "Tính cách", "Nhận định nào đúng về tính ổn định của tính cách?", ["Tính cách bất biến suốt đời", "Tính cách chỉ thay đổi từng phút", "Tính cách tương đối ổn định nhưng có thể biến đổi", "Tính cách không thể được giáo dục"], 2, "Ổn định tương đối không có nghĩa là bất biến; trải nghiệm và giáo dục có thể tác động."],
+      ["Thông hiểu", "Tính cách", "Một người có thái độ tôn trọng người khác và thường lắng nghe khi giao tiếp. Đây là ví dụ về:", ["Thái độ đối với người khác trong tính cách", "Tốc độ thần kinh", "Năng lực chuyên biệt", "Nhu cầu sinh học"], 0, "Tôn trọng và lắng nghe thể hiện thái độ đối với người khác, là mặt biểu hiện của tính cách."],
+      ["Thông hiểu", "Khí chất", "Tính cân bằng trong học thuyết Pavlov nói đến sự cân bằng giữa:", ["Trí nhớ và tư duy", "Hưng phấn và ức chế", "Nhu cầu và hứng thú", "Cảm xúc và lý tưởng"], 1, "Tính cân bằng đề cập quan hệ giữa hai quá trình thần kinh cơ bản: hưng phấn và ức chế."],
+      ["Thông hiểu", "Khí chất", "Tính linh hoạt của hệ thần kinh liên quan đến:", ["Khả năng chuyển đổi giữa hưng phấn và ức chế", "Mức độ trung thực", "Mức độ hiểu biết", "Số lượng nhu cầu"], 0, "Tính linh hoạt thể hiện tốc độ chuyển đổi giữa các quá trình thần kinh."],
+      ["Thông hiểu", "Khí chất", "Người A dễ bắt chuyện, nhanh thích nghi với nhóm mới và chuyển hoạt động khá linh hoạt. Kiểu khí chất gần nhất theo mô hình cổ điển là:", ["Ưu tư", "Bình thản", "Hăng hái", "Nóng nảy"], 2, "Nhanh nhẹn, linh hoạt, dễ thích nghi là các từ khóa của khí chất hăng hái."],
+      ["Thông hiểu", "Khí chất", "Người B phản ứng quyết liệt, nhanh và dễ bộc lộ cảm xúc mạnh. Mô tả gần nhất là:", ["Bình thản", "Nóng nảy", "Ưu tư", "Hăng hái"], 1, "Phản ứng mạnh, nhanh và dễ kích động là dấu hiệu thường gắn với kiểu nóng nảy."],
+      ["Thông hiểu", "Khí chất", "Người C bình tĩnh, làm việc đều đặn, ít bị xáo trộn trước thay đổi. Mô tả gần nhất là:", ["Bình thản", "Nóng nảy", "Hăng hái", "Ưu tư"], 0, "Điềm tĩnh và ổn định là đặc điểm thường gắn với kiểu bình thản."],
+      ["Thông hiểu", "Khí chất", "Người D nhạy cảm, dễ bị tác động bởi lời nhận xét và thường suy nghĩ sâu. Mô tả gần nhất là:", ["Hăng hái", "Nóng nảy", "Ưu tư", "Bình thản"], 2, "Nhạy cảm, dễ bị tác động và trầm lắng là các từ khóa của kiểu ưu tư."],
+      ["Thông hiểu", "Khí chất", "Kết luận nào phù hợp nhất về bốn kiểu khí chất cổ điển?", ["Mỗi người chỉ có duy nhất một kiểu khí chất", "Có thể dùng để mô tả khuynh hướng, nhưng không nên đóng khung cá nhân", "Một kiểu khí chất quyết định đạo đức", "Kiểu khí chất không thể điều chỉnh biểu hiện"], 1, "Các kiểu là mô hình khái quát; biểu hiện thực tế thường pha trộn và có thể được điều chỉnh."],
+      ["Thông hiểu", "Khí chất", "Nhận định nào đúng về quan hệ giữa khí chất và tính cách?", ["Khí chất và tính cách là một", "Khí chất quyết định người đó tốt hay xấu", "Khí chất nói về sắc thái phản ứng; tính cách nói về thái độ và phẩm chất", "Tính cách chỉ do hệ thần kinh quyết định"], 2, "Đây là phân biệt cốt lõi: khí chất là cách thức phản ứng; tính cách là thái độ biểu hiện trong hành vi."],
+      ["Thông hiểu", "Năng lực", "Một học sinh có khả năng lập luận, ghi nhớ và giao tiếp tốt, dùng được trong nhiều môn học và hoạt động. Đây gần với:", ["Năng lực chung", "Năng lực chuyên biệt", "Khí chất", "Lý tưởng"], 0, "Tư duy, ghi nhớ, giao tiếp là những ví dụ thường gặp của năng lực chung."],
+      ["Thông hiểu", "Năng lực", "Khả năng cảm thụ và biểu diễn âm nhạc nổi bật thuộc:", ["Năng lực chung", "Năng lực chuyên biệt", "Tính cách", "Xu hướng"], 1, "Âm nhạc là lĩnh vực hoạt động đặc thù, nên năng lực âm nhạc là năng lực chuyên biệt."],
+      ["Thông hiểu", "Năng lực", "Vì sao không thể đồng nhất năng lực với kiến thức?", ["Vì kiến thức không cần thiết", "Vì năng lực là tổ hợp thuộc tính giúp hoạt động hiệu quả, còn kiến thức là hiểu biết được lĩnh hội", "Vì năng lực chỉ là trí nhớ", "Vì kiến thức luôn bẩm sinh"], 1, "Kiến thức là một thành tố quan trọng nhưng không đồng nhất với năng lực."],
+      ["Thông hiểu", "Năng lực", "Một người biết quy tắc đánh máy và thực hiện được thao tác đúng. Khả năng vận dụng hiểu biết để thực hiện hành động là:", ["Kỹ năng", "Khí chất", "Lý tưởng", "Thế giới quan"], 0, "Kỹ năng là khả năng vận dụng kiến thức để thực hiện hành động."],
+      ["Thông hiểu", "Năng lực", "Sau thời gian luyện tập, thao tác gõ phím trở nên thuần thục và ít cần chú ý đến từng động tác. Đây là:", ["Nhu cầu", "Kỹ xảo", "Niềm tin", "Tính cách"], 1, "Kỹ xảo là hành động đã được luyện tập nhiều, thành thạo và tự động hóa tương đối."],
+      ["Thông hiểu", "Năng lực", "Điều nào phản ánh đúng nhất vai trò của hoạt động đối với năng lực?", ["Hoạt động chỉ bộc lộ năng lực, không góp phần phát triển", "Hoạt động tạo điều kiện hình thành, bộc lộ và phát triển năng lực", "Năng lực phát triển mà không cần hoạt động", "Hoạt động chỉ ảnh hưởng đến khí chất"], 1, "Năng lực được hình thành và phát triển trong quá trình cá nhân tham gia hoạt động."],
+      ["Thông hiểu", "Năng lực", "Theo cách trình bày phổ biến, tài năng được hiểu là:", ["Năng lực phát triển cao, đạt thành tích xuất sắc", "Một nhu cầu cơ bản", "Một kiểu khí chất", "Một hành động tự động"], 0, "Tài năng là mức phát triển cao của năng lực, thể hiện qua thành tích nổi bật."],
+      ["Thông hiểu", "Năng lực", "Thiên tài thường được dùng để chỉ:", ["Mọi người có điểm số cao", "Mức phát triển năng lực đặc biệt xuất sắc, tạo thành tựu có giá trị lớn", "Người có khí chất hăng hái", "Người có nhiều sở thích"], 1, "Thiên tài chỉ mức phát triển đặc biệt cao, gắn với thành tựu có giá trị và ảnh hưởng rộng."],
+      ["Thông hiểu", "Tổng hợp", "Cặp ghép nào đúng?", ["Nhu cầu – phản ứng nhanh", "Tính cách – thái độ và hành vi", "Khí chất – lý tưởng sống", "Năng lực – điều cá nhân thích"], 1, "Tính cách phản ánh thái độ đối với hiện thực và biểu hiện qua hành vi."],
+      ["Thông hiểu", "Tổng hợp", "Cặp ghép nào đúng?", ["Xu hướng – định hướng hoạt động", "Khí chất – phẩm chất đạo đức", "Năng lực – nhu cầu được thỏa mãn", "Tính cách – tốc độ phản xạ"], 0, "Xu hướng là hệ thống yếu tố định hướng và thúc đẩy hoạt động."],
+      ["Thông hiểu", "Tổng hợp", "Một người rất muốn học ngoại ngữ, nhưng hiện tại chưa có khả năng sử dụng thành thạo. Nhận định phù hợp là:", ["Xu hướng và năng lực là một", "Mong muốn thuộc xu hướng; khả năng sử dụng thuộc năng lực", "Đó chỉ là khí chất", "Đó chỉ là tính cách"], 1, "Mong muốn thể hiện xu hướng; mức độ thực hiện được hoạt động phản ánh năng lực."],
+      ["Thông hiểu", "Tổng hợp", "Một người có phản ứng nhanh nhưng thường thiếu trung thực. Nhận định nào hợp lý nhất?", ["Phản ứng nhanh là khí chất; thiếu trung thực là tính cách", "Cả hai đều là năng lực", "Cả hai đều là xu hướng", "Phản ứng nhanh là tính cách; thiếu trung thực là khí chất"], 0, "Cần phân loại theo bản chất: tốc độ phản ứng thuộc khí chất; trung thực là nét tính cách."],
+      ["Thông hiểu", "Tổng hợp", "Yếu tố nào sau đây KHÔNG phải một trong bốn nhóm thuộc tính đang ôn tập?", ["Xu hướng", "Tính cách", "Khí chất", "Tri giác"], 3, "Tri giác là quá trình nhận thức cảm tính, không thuộc bốn nhóm thuộc tính nhân cách trong khung này."],
+
+      // ==================== 25 CÂU NÂNG CAO ====================
+      ["Nâng cao", "Vận dụng", "Lan có mục tiêu trở thành nhà nghiên cứu, thường xuyên đọc tài liệu vì say mê khoa học và tin rằng nghiên cứu có ích cho xã hội. Cách phân tích nào đúng nhất?", ["Mục tiêu là khí chất; say mê là năng lực; niềm tin là tính cách", "Mục tiêu là lý tưởng; say mê là hứng thú; tin tưởng là niềm tin", "Cả ba đều là khí chất", "Mục tiêu là năng lực; say mê là tính cách; tin tưởng là nhu cầu"], 1, "Mục tiêu hướng tới là lý tưởng; quan tâm say mê là hứng thú; sự tin tưởng vững chắc là niềm tin. Cả ba thuộc xu hướng."],
+      ["Nâng cao", "Vận dụng", "Trong một buổi thảo luận, Minh phản ứng nhanh và nói sôi nổi; đồng thời Minh luôn tôn trọng ý kiến khác và nhận trách nhiệm khi mắc lỗi. Phân loại đúng là:", ["Nhanh, sôi nổi: khí chất; tôn trọng, nhận trách nhiệm: tính cách", "Tất cả đều là khí chất", "Tất cả đều là năng lực", "Nhanh, sôi nổi: xu hướng; tôn trọng: năng lực"], 0, "Tốc độ và sắc thái phản ứng thuộc khí chất; thái độ tôn trọng và trách nhiệm thuộc tính cách."],
+      ["Nâng cao", "Vận dụng", "Một học sinh có năng khiếu hội họa nhưng ít luyện tập nên kết quả chưa tốt. Kết luận nào hợp lý?", ["Tố chất tự động bảo đảm năng lực hoàn thiện", "Tố chất là tiền đề; năng lực cần hoạt động và rèn luyện để phát triển", "Học sinh không có năng lực", "Luyện tập không ảnh hưởng đến năng lực"], 1, "Tố chất không thay thế quá trình học tập, thực hành và rèn luyện."],
+      ["Nâng cao", "Vận dụng", "Một người có khí chất nóng nảy nhưng được giáo dục cách kiểm soát cảm xúc và ứng xử tôn trọng. Điều này minh họa điều gì?", ["Khí chất quyết định hoàn toàn tính cách", "Biểu hiện khí chất có thể được điều chỉnh; tính cách chịu ảnh hưởng của giáo dục và hoạt động", "Khí chất biến mất hoàn toàn", "Giáo dục không có vai trò"], 1, "Khí chất có cơ sở sinh lý nhưng cách biểu hiện có thể được điều chỉnh; tính cách phát triển trong môi trường xã hội."],
+      ["Nâng cao", "Vận dụng", "Một người học đàn rất nhanh, cảm thụ giai điệu tốt và biểu diễn hiệu quả. Thuộc tính nổi bật nhất được phản ánh là:", ["Năng lực chuyên biệt về âm nhạc", "Nhu cầu sinh học", "Khí chất ưu tư", "Tính cách trung thực"], 0, "Các biểu hiện cho thấy khả năng đáp ứng tốt yêu cầu của hoạt động âm nhạc."],
+      ["Nâng cao", "Vận dụng", "Một người muốn tham gia hoạt động tình nguyện vì cho rằng giúp đỡ cộng đồng là việc có ý nghĩa. Thành phần xu hướng nào được thể hiện rõ nhất trong niềm tin về giá trị của hoạt động?", ["Khí chất", "Niềm tin và thế giới quan", "Kỹ xảo", "Năng lực chuyên biệt"], 1, "Quan điểm về điều có ý nghĩa và sự tin tưởng vào giá trị đó phản ánh thế giới quan, niềm tin."],
+      ["Nâng cao", "Phân tích", "Phát biểu nào chính xác nhất về mối quan hệ giữa bốn thuộc tính nhân cách?", ["Bốn thuộc tính tách biệt hoàn toàn, không tác động lẫn nhau", "Chúng là các mặt khác nhau của nhân cách, có quan hệ và ảnh hưởng lẫn nhau", "Chỉ xu hướng mới thuộc nhân cách", "Khí chất quyết định hoàn toàn ba thuộc tính còn lại"], 1, "Bốn nhóm giúp phân tích các mặt khác nhau của nhân cách nhưng trong thực tế chúng phối hợp, tác động qua lại."],
+      ["Nâng cao", "Phân tích", "Một người có năng lực học tập tốt nhưng thiếu động cơ và không hứng thú với nhiệm vụ. Nhận định nào hợp lý?", ["Năng lực tự động bảo đảm mọi hoạt động đều có kết quả cao", "Xu hướng có thể ảnh hưởng đến việc huy động và sử dụng năng lực trong hoạt động", "Hứng thú và động cơ không liên quan đến hoạt động", "Người đó không có nhân cách"], 1, "Năng lực là điều kiện quan trọng nhưng động cơ, nhu cầu và hứng thú cũng ảnh hưởng đến sự tham gia và nỗ lực."],
+      ["Nâng cao", "Phân tích", "Điểm khác biệt cốt lõi giữa khí chất và tính cách là:", ["Khí chất nói về cách thức, nhịp độ phản ứng; tính cách nói về thái độ đối với hiện thực", "Khí chất là kiến thức; tính cách là kỹ năng", "Khí chất hoàn toàn do giáo dục; tính cách hoàn toàn do di truyền", "Hai khái niệm không thể phân biệt"], 0, "Đây là tiêu chí phân biệt quan trọng nhất khi giải câu hỏi tình huống."],
+      ["Nâng cao", "Phân tích", "Nhận định nào thể hiện đúng quan điểm khoa học về các kiểu khí chất?", ["Dùng kiểu khí chất để kết luận phẩm chất đạo đức của một người", "Xem các kiểu khí chất là khuôn mẫu tuyệt đối cho mọi cá nhân", "Dùng như mô hình mô tả khuynh hướng phản ứng, tránh gán nhãn cứng nhắc", "Cho rằng một kiểu khí chất luôn ưu việt hơn các kiểu khác"], 2, "Mô hình khí chất cổ điển có giá trị mô tả khái quát, không phải công cụ kết luận toàn diện về cá nhân."],
+      ["Nâng cao", "Phân tích", "Một người có kiến thức sâu về ngoại ngữ nhưng giao tiếp thực tế còn lúng túng. Kết luận nào phù hợp nhất?", ["Kiến thức và kỹ năng là đồng nhất", "Có kiến thức chưa đồng nghĩa đã có kỹ năng vận dụng thành thạo", "Người đó chắc chắn không có năng lực", "Khí chất là nguyên nhân duy nhất"], 1, "Kiến thức là hiểu biết; kỹ năng là khả năng vận dụng kiến thức trong hành động."],
+      ["Nâng cao", "Phân tích", "Một thao tác được thực hiện chính xác, thuần thục sau nhiều lần luyện tập. Yếu tố được mô tả trực tiếp nhất là:", ["Lý tưởng", "Kỹ xảo", "Thế giới quan", "Khí chất"], 1, "Sự thành thạo và tự động hóa tương đối sau luyện tập là đặc điểm của kỹ xảo."],
+      ["Nâng cao", "Vận dụng", "Trong nhóm học tập, Huy thường tổ chức công việc hiệu quả, phân công hợp lý và phối hợp các thành viên. Đây là biểu hiện rõ của:", ["Năng lực tổ chức", "Khí chất ưu tư", "Nhu cầu sinh lý", "Lý tưởng"], 0, "Tổ chức và phối hợp công việc hiệu quả là ví dụ về năng lực chung."],
+      ["Nâng cao", "Vận dụng", "Một người kiên trì theo đuổi mục tiêu học tập dù gặp khó khăn. Nếu đề hỏi phẩm chất thể hiện qua thái độ và hành vi, đáp án phù hợp nhất là:", ["Tính cách – kiên trì", "Khí chất – nhanh nhẹn", "Năng lực – âm nhạc", "Xu hướng – nhu cầu"], 0, "Kiên trì thường được xem là nét tính cách thể hiện trong thái độ và hành vi."],
+      ["Nâng cao", "Vận dụng", "Một học sinh thích môn Sinh học và có khả năng phân tích thí nghiệm tốt. Cách phân loại đúng là:", ["Thích môn học: hứng thú; phân tích thí nghiệm tốt: năng lực", "Cả hai đều là khí chất", "Thích môn học: tính cách; phân tích: lý tưởng", "Cả hai đều là nhu cầu"], 0, "Hứng thú là sự quan tâm; năng lực là khả năng thực hiện hoạt động có hiệu quả."],
+      ["Nâng cao", "Phân tích", "Vì sao nói năng lực không đồng nhất với thành tích?", ["Thành tích có thể chịu ảnh hưởng của điều kiện, động cơ, cơ hội và nhiều yếu tố khác; năng lực là thuộc tính giúp thực hiện hoạt động", "Thành tích luôn không liên quan năng lực", "Năng lực chỉ đo bằng điểm số", "Hai khái niệm hoàn toàn giống nhau"], 0, "Thành tích là kết quả trong điều kiện cụ thể; năng lực góp phần tạo ra kết quả nhưng không phải yếu tố duy nhất."],
+      ["Nâng cao", "Phân tích", "Một cá nhân thay đổi quan điểm sống sau trải nghiệm, học tập và giao tiếp lâu dài. Điều này cho thấy:", ["Nhân cách bất biến", "Nhân cách có tính ổn định tương đối và vẫn có thể phát triển, biến đổi", "Nhân cách chỉ do bẩm sinh", "Chỉ khí chất thay đổi"], 1, "Nhân cách tương đối ổn định nhưng không bất biến; môi trường, hoạt động và trải nghiệm có thể làm biến đổi."],
+      ["Nâng cao", "Vận dụng", "Một bạn thường xuyên giúp đỡ bạn học, chia sẻ tài liệu và tôn trọng sự khác biệt. Nếu phân tích theo thái độ đối với người khác, đây là:", ["Tính cách", "Khí chất", "Kỹ xảo", "Năng lực chuyên biệt"], 0, "Các hành vi phản ánh thái độ nhân ái, tôn trọng và hợp tác – những biểu hiện của tính cách."],
+      ["Nâng cao", "Phân tích", "Trong bốn thuộc tính, yếu tố nào trực tiếp nhấn mạnh phương diện cá nhân có thể thực hiện hoạt động đạt hiệu quả?", ["Xu hướng", "Tính cách", "Khí chất", "Năng lực"], 3, "Năng lực gắn với khả năng đáp ứng yêu cầu và kết quả của hoạt động."],
+      ["Nâng cao", "Tổng hợp", "Chọn chuỗi ghép đúng hoàn toàn:", ["Xu hướng – phản ứng; khí chất – thái độ; tính cách – khả năng; năng lực – mục tiêu", "Xu hướng – định hướng; tính cách – thái độ; khí chất – sắc thái phản ứng; năng lực – hiệu quả hoạt động", "Xu hướng – kỹ xảo; tính cách – hệ thần kinh; khí chất – lý tưởng; năng lực – nhu cầu", "Xu hướng – thành tích; tính cách – tốc độ; khí chất – đạo đức; năng lực – niềm tin"], 1, "Đây là bảng phân biệt cốt lõi của bốn thuộc tính nhân cách."],
+      ["Nâng cao", "Tổng hợp", "Khi đọc một tình huống, từ khóa “mong muốn, mục tiêu, say mê, tin tưởng” thường gợi đến nhóm nào?", ["Khí chất", "Xu hướng", "Năng lực", "Tính cách"], 1, "Các từ khóa này liên quan nhu cầu, lý tưởng, hứng thú và niềm tin – các thành phần của xu hướng."],
+      ["Nâng cao", "Tổng hợp", "Khi đọc một tình huống, từ khóa “nhanh, chậm, mạnh, yếu, linh hoạt, nhạy cảm” thường gợi đến:", ["Tính cách", "Xu hướng", "Khí chất", "Năng lực"], 2, "Đây là các dấu hiệu mô tả nhịp độ, cường độ và sắc thái phản ứng – biểu hiện khí chất."],
+      ["Nâng cao", "Tổng hợp", "Khi đọc một tình huống, từ khóa “trung thực, trách nhiệm, ích kỷ, nhân ái” thường gợi đến:", ["Khí chất", "Năng lực", "Tính cách", "Hứng thú"], 2, "Đây là những nét tính cách thể hiện thái độ đối với người khác, xã hội và công việc."],
+      ["Nâng cao", "Tổng hợp", "Khi đọc một tình huống, từ khóa “khả năng, thực hiện tốt, hiệu quả, thành thạo trong lĩnh vực” thường gợi đến:", ["Xu hướng", "Năng lực", "Khí chất", "Niềm tin"], 1, "Các từ khóa phản ánh năng lực thực hiện hoạt động."],
+      ["Nâng cao", "Phân tích", "Một người có khí chất điềm tĩnh nhưng lại có tính cách thiếu trách nhiệm. Kết luận nào đúng?", ["Không thể xảy ra vì khí chất quyết định tính cách", "Có thể xảy ra vì khí chất và tính cách là hai thuộc tính khác nhau", "Điềm tĩnh đồng nghĩa có đạo đức tốt", "Thiếu trách nhiệm là một kiểu khí chất"], 1, "Khí chất không quyết định giá trị đạo đức; tính cách và khí chất cần được phân biệt."]
+    ];
+
+    /**
+     * HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API) - KHÔNG CẦN FILE NGOÀI
+     */
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.12, delay = 0, vol = 0.12) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Bỏ qua nếu trình duyệt chặn tự động phát âm thanh
+        }
+      }
+
+      click() {
+        this.playTone(520, 'sine', 0.06, 0, 0.08);
+      }
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.14); // C5
+        this.playTone(659.25, 'triangle', 0.18, 0.09, 0.14); // E5
+      }
+
+      wrong() {
+        this.playTone(300, 'sawtooth', 0.14, 0, 0.09);
+        this.playTone(240, 'sawtooth', 0.2, 0.11, 0.09);
+      }
+
+      finish() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.14);
+        this.playTone(659.25, 'triangle', 0.14, 0.12, 0.14);
+        this.playTone(783.99, 'triangle', 0.26, 0.24, 0.16);
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    /**
+     * TRẠNG THÁI ỨNG DỤNG
+     */
+    const state = {
+      deck: [],            // Danh sách câu hỏi của lượt chơi hiện tại
+      answers: {},         // Lưu đáp án đã chọn: { index: optionIndex }
+      currentIndex: 0,     // Câu hỏi đang hiển thị
+      gradingMode: 'instant', // 'instant' | 'exam'
+      submitted: false,
+      secondsElapsed: 0,
+      timerInterval: null,
+      reviewFilter: 'all', // 'all' | 'wrong' | 'correct'
+    };
+
+    // Helper lấy DOM nhanh
+    const $ = (id) => document.getElementById(id);
+
+    // Xáo trộn mảng Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Định dạng giây thành MM:SS
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /**
+     * MODAL XÁC NHẬN TÙY CHỈNH (KHÔNG DÙNG ALERT/CONFIRM NATIVE)
+     */
+    let modalConfirmCallback = null;
+    function openModal({ icon = '⚠️', title, desc, confirmText = 'Đồng ý', cancelText = 'Hủy', onConfirm }) {
+      $('modalIcon').textContent = icon;
+      $('modalTitle').textContent = title;
+      $('modalDesc').textContent = desc;
+      $('modalConfirmBtn').textContent = confirmText;
+      $('modalCancelBtn').textContent = cancelText;
+      modalConfirmCallback = onConfirm;
+      $('customModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      $('customModal').classList.add('hidden');
+      modalConfirmCallback = null;
+    }
+
+    $('modalCancelBtn').addEventListener('click', closeModal);
+    $('modalConfirmBtn').addEventListener('click', () => {
+      const cb = modalConfirmCallback;
+      closeModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    /**
+     * BỘ ĐẾM THỜI GIAN
+     */
+    function startTimer() {
+      stopTimer();
+      state.secondsElapsed = 0;
+      $('timerDisplay').textContent = '00:00';
+      state.timerInterval = setInterval(() => {
+        state.secondsElapsed++;
+        $('timerDisplay').textContent = formatTime(state.secondsElapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    /**
+     * KHỞI TẠO LƯỢT CHƠI MỚI
+     */
+    function startGame(customDeck = null) {
+      sfx.click();
+
+      if (customDeck) {
+        state.deck = customDeck;
+      } else {
+        const mode = $('modeSelect').value;
+        const order = $('orderSelect').value;
+        const gradingRadio = document.querySelector('input[name="gradingMode"]:checked');
+        state.gradingMode = gradingRadio ? gradingRadio.value : 'instant';
+
+        let pool = QUESTION_BANK.map((item, idx) => ({
+          id: idx,
+          level: item[0],
+          topic: item[1],
+          question: item[2],
+          options: item[3],
+          correctIndex: item[4],
+          explanation: item[5],
+        }));
+
+        if (mode === 'basic') {
+          pool = pool.filter(q => q.level === 'Cơ bản');
+        } else if (mode === 'mid') {
+          pool = pool.filter(q => q.level === 'Thông hiểu');
+        } else if (mode === 'hard') {
+          pool = pool.filter(q => q.level === 'Nâng cao');
+        } else if (mode === 'mix') {
+          // Lấy cân bằng đủ 3 mức độ: 7 Cơ bản, 7 Thông hiểu, 6 Nâng cao = 20 câu
+          const b = shuffleArray(pool.filter(q => q.level === 'Cơ bản')).slice(0, 7);
+          const m = shuffleArray(pool.filter(q => q.level === 'Thông hiểu')).slice(0, 7);
+          const h = shuffleArray(pool.filter(q => q.level === 'Nâng cao')).slice(0, 6);
+          pool = [...b, ...m, ...h];
+        }
+
+        if (order === 'random' || mode === 'mix') {
+          pool = shuffleArray(pool);
+        }
+
+        state.deck = pool;
+      }
+
+      state.answers = {};
+      state.currentIndex = 0;
+      state.submitted = false;
+
+      // Chuyển màn hình
+      $('setupScreen').classList.add('hidden');
+      $('resultScreen').classList.add('hidden');
+      $('gameScreen').classList.remove('hidden');
+
+      // Hiển thị badge đếm câu đúng trực tiếp nếu ở chế độ chấm ngay
+      if (state.gradingMode === 'instant') {
+        $('instantScoreBadge').classList.remove('hidden');
+      } else {
+        $('instantScoreBadge').classList.add('hidden');
+      }
+
+      startTimer();
+      renderNavigator();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * CẬP NHẬT BẢNG ĐIỀU HƯỚNG CÂU HỎI (NAVIGATOR GRID)
+     */
+    function renderNavigator() {
+      const grid = $('navigatorGrid');
+      grid.innerHTML = '';
+
+      state.deck.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+
+        const isCurrent = idx === state.currentIndex;
+        const userAns = state.answers[idx];
+        const isAnswered = userAns !== undefined;
+
+        let baseClass = 'h-8 w-full rounded-lg text-xs font-bold transition flex items-center justify-center cursor-pointer ';
+
+        if (isCurrent) {
+          baseClass += 'bg-blue-600 text-white ring-2 ring-blue-300 scale-105';
+        } else if (isAnswered) {
+          if (state.gradingMode === 'instant') {
+            const isRight = userAns === q.correctIndex;
+            baseClass += isRight
+              ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+              : 'bg-rose-500 text-white hover:bg-rose-600';
+          } else {
+            baseClass += 'bg-emerald-500 text-white hover:bg-emerald-600';
+          }
+        } else {
+          baseClass += 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+
+        btn.className = baseClass;
+        btn.addEventListener('click', () => {
+          sfx.click();
+          state.currentIndex = idx;
+          renderQuestion();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    /**
+     * HIỂN THỊ CÂU HỎI HIỆN TẠI
+     */
+    function renderQuestion() {
+      const idx = state.currentIndex;
+      const q = state.deck[idx];
+      const total = state.deck.length;
+      const answeredCount = Object.keys(state.answers).length;
+      const userChoice = state.answers[idx];
+      const isAnswered = userChoice !== undefined;
+
+      // Cập nhật header thông tin câu hỏi
+      $('questionCounter').textContent = `Câu ${idx + 1}/${total}`;
+      $('answeredCounter').textContent = `${answeredCount}/${total} câu`;
+      $('progressBar').style.width = `${Math.round((answeredCount / total) * 100)}%`;
+
+      // Badge mức độ
+      const badge = $('levelBadge');
+      badge.textContent = q.level;
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold ';
+      if (q.level === 'Cơ bản') badge.className += 'bg-emerald-100 text-emerald-800';
+      else if (q.level === 'Thông hiểu') badge.className += 'bg-amber-100 text-amber-800';
+      else badge.className += 'bg-rose-100 text-rose-800';
+
+      // Cập nhật điểm trực tiếp (nếu chế độ instant)
+      if (state.gradingMode === 'instant') {
+        let rightCount = 0;
+        Object.entries(state.answers).forEach(([qIdx, ansIdx]) => {
+          if (state.deck[qIdx].correctIndex === ansIdx) rightCount++;
+        });
+        $('instantScoreBadge').textContent = `✓ Đúng: ${rightCount}/${answeredCount}`;
+      }
+
+      // Chủ đề & nội dung câu hỏi
+      $('topicLabel').textContent = `📚 Chủ đề: ${q.topic}`;
+      $('questionText').textContent = q.question;
+
+      // Render 4 lựa chọn đáp án
+      const container = $('optionsContainer');
+      container.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        const isSelected = userChoice === optIdx;
+        const isCorrectOption = q.correctIndex === optIdx;
+        const lockOption = state.gradingMode === 'instant' && isAnswered;
+
+        let cardStyle = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 cursor-pointer ';
+        let circleStyle = 'w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0 transition ';
+
+        if (state.gradingMode === 'instant' && isAnswered) {
+          if (isCorrectOption) {
+            cardStyle += 'border-emerald-500 bg-emerald-50/90 text-emerald-950';
+            circleStyle += 'bg-emerald-500 text-white';
+          } else if (isSelected && !isCorrectOption) {
+            cardStyle += 'border-rose-500 bg-rose-50/90 text-rose-950';
+            circleStyle += 'bg-rose-500 text-white';
+          } else {
+            cardStyle += 'border-slate-200/70 bg-slate-50/50 text-slate-500 opacity-75';
+            circleStyle += 'bg-slate-200 text-slate-500';
+          }
+        } else {
+          if (isSelected) {
+            cardStyle += 'border-blue-600 bg-blue-50/80 text-navy-900 shadow-sm';
+            circleStyle += 'bg-blue-600 text-white';
+          } else {
+            cardStyle += 'border-slate-200 hover:border-blue-300 hover:bg-slate-50/80 bg-white text-slate-800 active:scale-[0.995]';
+            circleStyle += 'bg-slate-100 text-slate-700';
+          }
+        }
+
+        btn.className = cardStyle;
+        if (lockOption) btn.disabled = true;
+
+        btn.innerHTML = `
+          <span class="${circleStyle}">${letter}</span>
+          <span class="text-sm sm:text-base font-medium leading-relaxed pt-0.5 flex-1">${optText}</span>
+        `;
+
+        btn.addEventListener('click', () => handleSelectOption(optIdx));
+        container.appendChild(btn);
+      });
+
+      // Hiển thị hộp giải thích nếu chế độ chấm ngay và đã trả lời
+      const feedbackBox = $('instantFeedbackBox');
+      if (state.gradingMode === 'instant' && isAnswered) {
+        const isCorrect = userChoice === q.correctIndex;
+        feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+        if (isCorrect) {
+          feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200');
+          $('instantFeedbackTitle').innerHTML = `<span class="text-emerald-700">🎉 Chính xác!</span>`;
+        } else {
+          const rightLetter = String.fromCharCode(65 + q.correctIndex);
+          feedbackBox.classList.add('bg-rose-50', 'border-rose-200');
+          $('instantFeedbackTitle').innerHTML = `<span class="text-rose-700">💡 Chưa chính xác — Đáp án đúng là ${rightLetter}</span>`;
+        }
+        $('instantFeedbackText').textContent = q.explanation;
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Trạng thái nút Trước / Tiếp / Nộp bài
+      $('prevBtn').disabled = idx === 0;
+      $('nextBtn').disabled = idx === total - 1;
+      $('submitBtn').innerHTML = `<span>🏁 Nộp bài (${answeredCount}/${total})</span>`;
+
+      renderNavigator();
+    }
+
+    /**
+     * XỬ LÝ KHI CHỌN ĐÁP ÁN
+     */
+    function handleSelectOption(optIdx) {
+      const idx = state.currentIndex;
+      if (state.gradingMode === 'instant' && state.answers[idx] !== undefined) {
+        return; // Đã chấm điểm câu này rồi thì không chọn lại
+      }
+
+      state.answers[idx] = optIdx;
+
+      if (state.gradingMode === 'instant') {
+        const isCorrect = optIdx === state.deck[idx].correctIndex;
+        if (isCorrect) sfx.correct();
+        else sfx.wrong();
+      } else {
+        sfx.click();
+      }
+
+      renderQuestion();
+    }
+
+    /**
+     * NỘP BÀI & TÍNH KẾT QUẢ
+     */
+    function requestSubmitGame() {
+      const total = state.deck.length;
+      const answeredCount = Object.keys(state.answers).length;
+      const unanswered = total - answeredCount;
+
+      if (unanswered > 0) {
+        openModal({
+          icon: '📝',
+          title: 'Bạn chưa làm hết câu hỏi',
+          desc: `Bạn mới trả lời ${answeredCount}/${total} câu (còn ${unanswered} câu bỏ trống). Bạn vẫn muốn nộp bài ngay chứ?`,
+          confirmText: 'Nộp bài ngay',
+          cancelText: 'Làm tiếp',
+          onConfirm: finalizeGame,
+        });
+      } else {
+        finalizeGame();
+      }
+    }
+
+    function finalizeGame() {
+      if (state.submitted) return;
+      state.submitted = true;
+      stopTimer();
+      sfx.finish();
+
+      const total = state.deck.length;
+      let correctCount = 0;
+
+      state.deck.forEach((q, idx) => {
+        if (state.answers[idx] === q.correctIndex) correctCount++;
+      });
+
+      const pct = Math.round((correctCount / total) * 100);
+
+      // Xếp loại danh hiệu
+      let rank = 'Cần ôn thêm';
+      let emoji = '📚';
+      let message = 'Đừng nản lòng! Hãy xem kỹ phần giải thích bên dưới và luyện lại từng mức độ để nắm chắc kiến thức nhé.';
+
+      if (pct >= 90) {
+        rank = 'Xuất sắc';
+        emoji = '👑';
+        message = 'Tuyệt vời! Bạn đã làm chủ gần như toàn bộ kiến thức Chương 2 – Các thuộc tính tâm lý điển hình của nhân cách.';
+      } else if (pct >= 80) {
+        rank = 'Giỏi';
+        emoji = '🏆';
+        message = 'Thành tích rất ấn tượng! Chỉ cần rà soát lại vài câu nhầm lẫn nhỏ là bạn đã sẵn sàng cho bài kiểm tra.';
+      } else if (pct >= 65) {
+        rank = 'Khá';
+        emoji = '🌟';
+        message = 'Bạn đã nắm được nền tảng khá tốt. Hãy chú ý phân biệt rõ từ khóa giữa Khí chất, Tính cách, Xu hướng và Năng lực.';
+      } else if (pct >= 50) {
+        rank = 'Trung bình';
+        emoji = '💪';
+        message = 'Bạn đã vượt qua mức trung bình. Hãy bấm "Ôn lại các câu làm sai" để củng cố ngay những phần chưa chắc.';
+      }
+
+      // Cập nhật giao diện kết quả
+      $('gameScreen').classList.add('hidden');
+      $('resultScreen').classList.remove('hidden');
+
+      $('resultEmoji').textContent = emoji;
+      $('resScore').textContent = `${correctCount}/${total}`;
+      $('resPercent').textContent = `${pct}%`;
+      $('resRank').textContent = rank;
+      $('resTime').textContent = formatTime(state.secondsElapsed);
+      $('resultMessage').textContent = message;
+
+      // Hiển thị nút "Ôn lại các câu làm sai" nếu có câu sai/bỏ trống
+      const wrongQuestions = state.deck.filter((q, idx) => state.answers[idx] !== q.correctIndex);
+      if (wrongQuestions.length > 0) {
+        $('retryWrongBtn').classList.remove('hidden');
+        $('retryWrongBtn').innerHTML = `<span>🎯 Ôn lại ${wrongQuestions.length} câu chưa đúng</span>`;
+      } else {
+        $('retryWrongBtn').classList.add('hidden');
+      }
+
+      renderAnalytics();
+      state.reviewFilter = 'all';
+      updateFilterButtons();
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * BIỂU ĐỒ PHÂN TÍCH THEO MỨC ĐỘ & CHỦ ĐỀ
+     */
+    function renderAnalytics() {
+      // 1. Theo mức độ
+      const levels = [
+        { name: 'Cơ bản', color: 'bg-emerald-500' },
+        { name: 'Thông hiểu', color: 'bg-amber-500' },
+        { name: 'Nâng cao', color: 'bg-rose-500' },
+      ];
+
+      $('levelBreakdown').innerHTML = levels.map(lv => {
+        const items = state.deck.map((q, idx) => ({ q, idx })).filter(x => x.q.level === lv.name);
+        if (!items.length) return '';
+        const right = items.filter(x => state.answers[x.idx] === x.q.correctIndex).length;
+        const rate = Math.round((right / items.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">${lv.name}</span>
+              <span class="text-navy-900">${right}/${items.length} (${rate}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${lv.color} rounded-full" style="width: ${rate}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Theo chủ đề
+      const topicMap = {};
+      state.deck.forEach((q, idx) => {
+        if (!topicMap[q.topic]) topicMap[q.topic] = { total: 0, right: 0 };
+        topicMap[q.topic].total++;
+        if (state.answers[idx] === q.correctIndex) topicMap[q.topic].right++;
+      });
+
+      $('topicBreakdown').innerHTML = Object.entries(topicMap).map(([topic, stat]) => {
+        const rate = Math.round((stat.right / stat.total) * 100);
+        const barColor = rate >= 80 ? 'bg-emerald-500' : rate >= 50 ? 'bg-blue-500' : 'bg-rose-500';
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700 truncate pr-2">${topic}</span>
+              <span class="text-slate-900 shrink-0">${stat.right}/${stat.total} (${rate}%)</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${rate}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * DANH SÁCH XEM LẠI ĐÁP ÁN & GIẢI THÍCH
+     */
+    function renderReviewList() {
+      const list = $('reviewList');
+      list.innerHTML = '';
+
+      const filtered = state.deck.map((q, idx) => ({
+        q,
+        idx,
+        userChoice: state.answers[idx],
+        isCorrect: state.answers[idx] === q.correctIndex,
+      })).filter(item => {
+        if (state.reviewFilter === 'wrong') return !item.isCorrect;
+        if (state.reviewFilter === 'correct') return item.isCorrect;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="py-8 text-center text-sm text-slate-500">Không có câu hỏi nào trong mục lọc này.</p>`;
+        return;
+      }
+
+      filtered.forEach(({ q, idx, userChoice, isCorrect }) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'py-5 first:pt-1 last:pb-1 space-y-2.5';
+
+        const chosenText = userChoice === undefined
+          ? '<span class="italic text-slate-400">Chưa trả lời</span>'
+          : `<span class="font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${String.fromCharCode(65 + userChoice)}. ${q.options[userChoice]}</span>`;
+
+        const rightText = `<span class="font-semibold text-emerald-700">${String.fromCharCode(65 + q.correctIndex)}. ${q.options[q.correctIndex]}</span>`;
+
+        itemEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">Câu ${idx + 1}</span>
+              <span class="text-xs font-semibold text-blue-700">${q.level} • ${q.topic}</span>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${isCorrect ? '✓ Đúng' : '✕ Cần xem lại'}
+            </span>
+          </div>
+          <p class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${q.question}</p>
+          <div class="text-xs sm:text-sm space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <p><span class="text-slate-500">Bạn chọn:</span> ${chosenText}</p>
+            ${!isCorrect ? `<p><span class="text-slate-500">Đáp án đúng:</span> ${rightText}</p>` : ''}
+            <p class="pt-1.5 mt-1.5 border-t border-slate-200/70 text-slate-700 leading-relaxed">
+              <strong class="text-navy-900">💡 Giải thích:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+        list.appendChild(itemEl);
+      });
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.reviewFilter;
+        btn.className = active
+          ? 'review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm transition cursor-pointer'
+          : 'review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+      });
+    }
+
+    /**
+     * GẮN CÁC SỰ KIỆN GIAO DIỆN, BÀN PHÍM & CẢM ỨNG VUỐT
+     */
+    // Bật/tắt âm thanh
+    $('soundToggleBtn').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      $('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+      $('soundLabel').textContent = sfx.enabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+      if (sfx.enabled) sfx.click();
+    });
+
+    // Hiệu ứng chọn radio card chế độ chấm điểm
+    document.querySelectorAll('input[name="gradingMode"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        sfx.click();
+        const isInstant = e.target.value === 'instant';
+        $('instantModeCard').className = isInstant
+          ? 'relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 cursor-pointer transition'
+          : 'relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition';
+        $('examModeCard').className = !isInstant
+          ? 'relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/50 cursor-pointer transition'
+          : 'relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition';
+      });
+    });
+
+    // Các nút trên màn hình Setup
+    $('startBtn').addEventListener('click', () => startGame());
+    $('guideToggleBtn').addEventListener('click', () => {
+      sfx.click();
+      $('guideBox').classList.toggle('hidden');
+    });
+
+    // Các nút trong màn hình Gameplay
+    $('toggleNavBtn').addEventListener('click', () => {
+      sfx.click();
+      $('navigatorDrawer').classList.toggle('hidden');
+    });
+
+    $('prevBtn').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        sfx.click();
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    $('nextBtn').addEventListener('click', () => {
+      if (state.currentIndex < state.deck.length - 1) {
+        sfx.click();
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    $('submitBtn').addEventListener('click', requestSubmitGame);
+
+    $('quitGameBtn').addEventListener('click', () => {
+      openModal({
+        icon: '🚪',
+        title: 'Thoát lượt chơi?',
+        desc: 'Tiến độ lượt chơi hiện tại sẽ không được lưu lại. Bạn muốn quay về màn hình chọn chế độ chứ?',
+        confirmText: 'Thoát về trang đầu',
+        cancelText: 'Ở lại chơi tiếp',
+        onConfirm: () => {
+          stopTimer();
+          $('gameScreen').classList.add('hidden');
+          $('setupScreen').classList.remove('hidden');
+        }
+      });
+    });
+
+    // Các nút trong màn hình Kết quả
+    $('retryAllBtn').addEventListener('click', () => {
+      sfx.click();
+      $('resultScreen').classList.add('hidden');
+      $('setupScreen').classList.remove('hidden');
+    });
+
+    $('retryWrongBtn').addEventListener('click', () => {
+      const wrongList = state.deck.filter((q, idx) => state.answers[idx] !== q.correctIndex);
+      if (wrongList.length > 0) {
+        startGame(shuffleArray(wrongList));
+      }
+    });
+
+    $('printBtn').addEventListener('click', () => window.print());
+
+    document.querySelectorAll('.review-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        state.reviewFilter = btn.dataset.filter;
+        updateFilterButtons();
+        renderReviewList();
+      });
+    });
+
+    // Hỗ trợ phím tắt trên Laptop / PC
+    document.addEventListener('keydown', (e) => {
+      if ($('gameScreen').classList.contains('hidden')) return;
+      if (!$('customModal').classList.contains('hidden')) return;
+
+      const key = e.key.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(key)) {
+        const optIdx = key.charCodeAt(0) - 65;
+        if (optIdx < state.deck[state.currentIndex].options.length) {
+          handleSelectOption(optIdx);
+        }
+      } else if (['1', '2', '3', '4'].includes(key)) {
+        const optIdx = parseInt(key, 10) - 1;
+        if (optIdx < state.deck[state.currentIndex].options.length) {
+          handleSelectOption(optIdx);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (state.currentIndex > 0) {
+          sfx.click();
+          state.currentIndex--;
+          renderQuestion();
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (state.currentIndex < state.deck.length - 1) {
+          sfx.click();
+          state.currentIndex++;
+          renderQuestion();
+        }
+      }
+    });
+
+    // Hỗ trợ cử chỉ vuốt (Swipe trái/phải) trên điện thoại
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const qCard = $('questionCard');
+
+    qCard.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    qCard.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+
+      // Chỉ nhận vuốt ngang rõ rệt (tránh nhầm với cuộn dọc)
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0 && state.currentIndex < state.deck.length - 1) {
+          sfx.click();
+          state.currentIndex++;
+          renderQuestion();
+        } else if (dx > 0 && state.currentIndex > 0) {
+          sfx.click();
+          state.currentIndex--;
+          renderQuestion();
+        }
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
